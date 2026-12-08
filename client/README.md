@@ -8,7 +8,7 @@ with no signup and no API keys.
 
 **Wallet-native by default** — a signable EVM wallet pays each call inline via x402 — with an
 opt-in **account-key mode** (an `ak_…` bearer token that debits prepaid credits, funded out-of-band
-via AgentKV) for managed wallets that can't sign.
+via AgentKV) for when the paying wallet is separate from the account.
 
 ```bash
 npm install @agentrag/client
@@ -28,7 +28,7 @@ const result = await rag.ask("what does this page say about pricing?", {
 if ("chunks" in result) console.log(result.chunks);
 ```
 
-### Account-key mode (managed wallets that can't sign)
+### Account-key mode (the paying wallet is separate)
 
 Pass an `ak_…` bearer token instead of a wallet. The bearer is the identity and each paid call
 debits the account's prepaid credits; any signing wallet funds it out-of-band via AgentKV.

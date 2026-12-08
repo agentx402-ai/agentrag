@@ -57,15 +57,34 @@ flags plus the four global ones below.
 
 - **Wallet-as-payer** (default): a signable wallet pays each call inline via x402 and is itself
   the identity. The auto-provisioned wallet uses this.
-- **Account-key**: for a *managed* wallet that can't sign (e.g.
-  [awal](https://www.npmjs.com/package/awal)), an opaque `ak_…` bearer token is the identity and
-  calls debit **prepaid credits** funded out-of-band via AgentKV.
+- **Account-key** (the paying wallet is separate from the account): an opaque `ak_…` bearer token
+  is the identity and calls debit **prepaid credits** funded out-of-band via AgentKV.
 
 ```bash
-# Fund an account out-of-band from ANY signing wallet (via AgentKV), then use just the bearer:
-export AGENTRAG_ACCOUNT_KEY=ak_...
+# With an account key that already holds credits:
+# AGENTRAG_ACCOUNT_KEY comes from your secret manager or shell profile
 agentrag ask "what does the refund policy say?" --collection my-docs   # debits prepaid credits
 ```
+
+To add credits to the account:
+
+```bash
+# A person runs this. The account key and any payer key come from your environment or a
+# secret manager; never type them into a command.
+AGENTKV_ACCOUNT_KEY="$AGENTRAG_ACCOUNT_KEY" \
+AGENTKV_ENCRYPTION_KEY="0x$(openssl rand -hex 32)" \
+  npx -y @agentkv/cli account fund 5    # whole dollars, minimum 1
+```
+
+The paying wallet is `AGENTKV_PAYER_KEY` if set, else `AGENTKV_PRIVATE_KEY`, else your local AgentKV
+wallet. To see its address, run the same command with `account show` in place of `account fund 5`
+(`payerAddress`), and send it USDC on Base first. With no wallet yet, a person can create one with
+`npx -y @agentkv/cli wallet new`, which prints its private key, so don't run it through an agent.
+The command requires an encryption key even though funding encrypts nothing: never store data with
+the throwaway one above.
+
+An agent with Coinbase Wallet MCP can fund AgentRAG's local wallet, or pay the API directly:
+see [Using Coinbase Wallet MCP](https://github.com/agentx402-ai/agentrag#using-coinbase-wallet-mcp).
 
 `AGENTRAG_ACCOUNT_KEY` wins whenever it's set — even if `AGENTRAG_PRIVATE_KEY` is also set, the
 account key is used and the private key is ignored. Otherwise wallet mode applies: an explicit

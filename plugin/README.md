@@ -6,7 +6,7 @@ grounded question, ingesting on demand), `rag_ingest` (explicitly index sources 
 documents), `rag_extend` (push a collection's expiry out), the free `rag_status` (read a
 collection's metadata and ingest state), the free `rag_delete` (purge a collection), and the
 free `rag_wallet_address` (find the address to fund). Every paid call settles in USDC via x402
-— wallet-native by default, with an opt-in account-key (`ak_` bearer) mode for managed wallets.
+— wallet-native by default, with an opt-in account-key (`ak_` bearer) mode where a separate wallet pays.
 Collection content is **not** encrypted (it is stored and indexed in the clear server-side).
 
 > **Prerequisite:** the plugin runs `npx -y @agentrag/cli@<version> mcp`, so
@@ -79,7 +79,7 @@ threads it into the MCP server for you — **no shell environment variables to s
 | Prompt | Required | Notes |
 |--------|----------|-------|
 | Wallet private key | No | Optional — leave blank and AgentRAG mints + manages a local wallet on first use. To bring your own: an EVM hex key, masked + stored in your OS keychain |
-| Account key | No | An `ak_…` bearer token for managed-wallet (credit) mode; funded out-of-band via AgentKV. If a wallet private key is also set, the account key silently wins and the wallet key is ignored |
+| Account key | No | An `ak_…` bearer token for account-key (credit) mode; funded out-of-band via AgentKV. If a wallet private key is also set, the account key silently wins and the wallet key is ignored |
 | AgentRAG endpoint | No | Defaults to `https://api.agentx402.ai` (the hosted service) |
 | Network | No | `eip155:8453` (Base mainnet, default) or `eip155:84532` (Base Sepolia testnet) |
 | Max per-operation spend (USD) | No | refuses any single call costing more than this; leave empty for no per-op cap |
@@ -97,19 +97,19 @@ To change any of these later, run `/plugin` and reconfigure the `agentrag` plugi
 
 You should see the `agentrag` server **connected** with its six tools.
 
-**4. Fund the payer.** In **wallet mode**, send USDC to your wallet address on Base — asks,
-ingests, and extends are then paid inline per call via x402. In **account-key mode**, AgentRAG
-has no deposit route of its own: fund the `ak_` account out-of-band via AgentKV by depositing to
-`https://api.agentx402.ai/v1/account/deposit` under your bearer, and AgentRAG debits those
-shared credits.
+**4. Fund the payer.** In **wallet mode**, send USDC on Base to the address `rag_wallet_address` reports
+(an agent with Coinbase Wallet MCP can do this); asks, ingests, and extends are then paid
+inline per call via x402. In **account-key mode**, AgentRAG has no deposit route of its own: add
+credits with `agentkv account fund`, as shown in [Account-key mode and
+funding](https://github.com/agentx402-ai/agentrag#account-key-mode-the-paying-wallet-is-separate).
 
-> **Managed wallets / account-key mode.** For a managed wallet that can't sign, AgentRAG
+> **Account-key mode.** When the wallet that pays should be separate from the account, AgentRAG
 > supports an opt-in **account-key** mode (an `ak_…` bearer token identifies the account, funded
 > by any signing wallet through AgentKV). AgentRAG pays no publisher tolls in either mode — there
 > is no toll cap to configure. See the skill's **Account-key mode & funding** section for setup.
 
 See the [skill](./agentrag/skills/agentrag/SKILL.md) for the full tool reference, pricing,
-spend-cap guidance, account-key/managed-wallet setup, and the collection lifetime model.
+spend-cap guidance, account-key setup, and the collection lifetime model.
 
 ## Layout
 
