@@ -201,7 +201,7 @@ export function buildMcpServer(deps: { client: McpClient; wallet: WalletIdentity
     {
       collection: z.string().describe("The collection to extend"),
       days: z
-        .union([z.literal(30), z.literal(60), z.literal(90)])
+        .literal([30, 60, 90])
         .describe("How many days to push the expiry out by — must be 30, 60, or 90"),
     },
     // Paid, and non-destructive for the same reason as rag_ask — see the note there.
