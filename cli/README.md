@@ -71,15 +71,17 @@ To add credits to the account:
 ```bash
 # A person runs this. The account key and any payer key come from your environment or a
 # secret manager; never type them into a command.
-AGENTKV_ACCOUNT_KEY="$AGENTRAG_ACCOUNT_KEY" \
+# A key entered in the plugin settings is not in your shell: load it there first.
+AGENTKV_ACCOUNT_KEY="${AGENTRAG_ACCOUNT_KEY:?set AGENTRAG_ACCOUNT_KEY first}" \
 AGENTKV_ENCRYPTION_KEY="0x$(openssl rand -hex 32)" \
   npx -y @agentkv/cli account fund 5    # whole dollars, minimum 1
 ```
 
 The paying wallet is `AGENTKV_PAYER_KEY` if set, else `AGENTKV_PRIVATE_KEY`, else your local AgentKV
 wallet. To see its address, run the same command with `account show` in place of `account fund 5`
-(`payerAddress`), and send it USDC on Base first. With no wallet yet, a person can create one with
-`npx -y @agentkv/cli wallet new`, which prints its private key, so don't run it through an agent.
+(`payerAddress`), and send it USDC on Base first. With no wallet yet, a person (not an agent) can generate a key with
+`npx -y @agentkv/cli wallet new`. It prints the key and saves nothing, so set it as
+`AGENTKV_PAYER_KEY` from a shell profile or secret manager before funding.
 The command requires an encryption key even though funding encrypts nothing: never store data with
 the throwaway one above.
 
